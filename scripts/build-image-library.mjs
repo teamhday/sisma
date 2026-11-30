@@ -2,7 +2,7 @@ import { readdir, writeFile } from "node:fs/promises";
 
 const directory = new URL("../public/Content/Images/", import.meta.url);
 const output = new URL("../public/admin/site-images.json", import.meta.url);
-const supported = /\.(?:avif|gif|jpe?g|png|webp)$/i;
+const supported = /\.(?:avif|gif|jpe?g|png|svg|webp)$/i;
 const images = [];
 
 async function collect(folder, segments = []) {

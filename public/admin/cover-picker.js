@@ -3,7 +3,7 @@ const UPLOAD_LIMIT = 500 * 1024;
 const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const PAGE_SIZE = 24;
 
-async function prepareImage(file) {
+export async function prepareImage(file) {
   let bitmap;
   try {
     bitmap = await createImageBitmap(file);

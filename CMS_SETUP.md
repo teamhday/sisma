@@ -17,6 +17,12 @@ Trong trang quản trị, chọn ảnh đã có trên website, tải ảnh JPEG/
 
 Khi thêm hoặc xóa ảnh trực tiếp trong public/Content/Images, chạy `node scripts/build-image-library.mjs` rồi commit cả public/admin/site-images.json để cập nhật trình chọn ảnh.
 
+## Quản trị trang chủ
+
+Trong CMS, mở **Chỉnh sửa trang chủ** để cập nhật logo, hotline, tin nổi bật, dự án tiêu biểu, logo đối tác và chân trang. Các danh sách hỗ trợ thêm, bỏ và đổi thứ tự. Tin nổi bật có thể lấy thông tin từ bài đã đăng. Bấm **Lưu và cập nhật trang chủ** để áp dụng. Thay đổi áp dụng riêng cho trang chủ.
+
+Thiết lập bảng homepage_settings bằng migrations/0003_homepage_settings.sql. Khi chưa lưu cấu hình hoặc khi không đọc được D1, trang chủ dùng nội dung có sẵn trong public/index.html.
+
 ## Chạy trên máy
 
 Tạo tệp .dev.vars chứa hai secret dùng riêng cho máy local. Chạy các lệnh từ thư mục gốc:

@@ -52,7 +52,10 @@ export async function serveCover(request, db, id, verifyAdmin) {
   const path = `/media/covers/${id}`;
   const image = await db.prepare(`SELECT content_type, data_base64, byte_length, EXISTS(
     SELECT 1 FROM articles WHERE cover_image = ? AND status = 'published'
-  ) AS is_public FROM cms_cover_images WHERE id = ?`).bind(path, id).first();
+    UNION ALL
+    SELECT 1 FROM homepage_settings, json_tree(homepage_settings.data)
+    WHERE json_tree.key IN ('logo', 'image') AND json_tree.value = ?
+  ) AS is_public FROM cms_cover_images WHERE id = ?`).bind(path, path, id).first();
   if (!image || (!image.is_public && !await verifyAdmin())) {
     return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
   }

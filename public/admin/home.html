@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Chỉnh sửa trang chủ | SISMA</title>
+  <link rel="stylesheet" href="/admin/home.css">
+</head>
+<body>
+  <header>
+    <strong>SISMA · Quản trị trang chủ</strong>
+    <nav aria-label="Quản trị">
+      <a href="/admin/">Tin tức</a>
+      <a href="/" target="_blank" rel="noopener">Xem trang chủ</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Chỉnh sửa trang chủ</h1>
+    <p id="homeStatus" role="status">Đang tải nội dung…</p>
+    <a id="homeLogin" href="/admin/" hidden>Đăng nhập quản trị</a>
+    <form id="homeForm" hidden>
+      <section>
+        <h2>Logo và hotline</h2>
+        <div id="homeLogo"></div>
+        <label class="field">Số hotline <input id="homeHotline" type="tel" maxlength="80"></label>
+      </section>
+      <section id="slidesSection">
+        <h2>Tin nổi bật</h2>
+        <div class="home-list" data-list="slides"></div>
+        <button type="button" data-add="slides">+ Thêm mục nổi bật</button>
+      </section>
+      <section>
+        <h2>Dự án tiêu biểu</h2>
+        <div class="home-list" data-list="projects"></div>
+        <button type="button" data-add="projects">+ Thêm dự án</button>
+      </section>
+      <section>
+        <h2>Logo đối tác</h2>
+        <div class="home-list" data-list="partners"></div>
+        <button type="button" data-add="partners">+ Thêm đối tác</button>
+      </section>
+      <section>
+        <h2>Chân trang</h2>
+        <label class="field">Tên công ty <input id="footerCompany" maxlength="240"></label>
+        <label class="field">Thông tin công ty <textarea id="footerLines" rows="7" maxlength="5000"></textarea></label>
+        <p class="hint">Mỗi dòng sẽ hiển thị thành một đoạn ở chân trang.</p>
+      </section>
+      <div class="save-bar">
+        <button id="publishHome" type="submit">Lưu và cập nhật trang chủ</button>
+        <span id="homeSaveStatus" role="status"></span>
+      </div>
+    </form>
+  </main>
+  <dialog id="homeImageLibrary" aria-labelledby="homeImageHeading">
+    <div class="dialog-head"><h2 id="homeImageHeading">Ảnh trên website</h2><form method="dialog"><button class="secondary">Đóng</button></form></div>
+    <label class="field">Tìm theo tên hoặc thư mục <input id="homeImageSearch" type="search" autocomplete="off"></label>
+    <p id="homeImageCount" role="status"></p>
+    <div id="homeImageChoices"></div>
+    <button id="homeImageMore" type="button" class="secondary" hidden>Xem thêm ảnh</button>
+  </dialog>
+  <script type="module" src="/admin/home.js"></script>
+</body>
+</html>
