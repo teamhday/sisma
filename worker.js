@@ -1,5 +1,8 @@
+import { archive } from "./news-archive.js";
+
 const COOKIE = "sisma_admin";
 const SESSION_SECONDS = 60 * 60 * 12;
+const ARCHIVE_CATEGORY = "tin-tuc";
 
 function json(data, status = 200) {
   return Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
@@ -73,6 +76,58 @@ function sameOrigin(request) {
   return origin === new URL(request.url).origin;
 }
 
+async function relatedArticles(db, url) {
+  const path = (url.searchParams.get("path") || "").replace(/\/$/, "").replace(/\.html$/, "");
+  const legacy = archive.find((article) => article.href === path);
+  const cmsPath = /^\/tin-tuc\/([a-z0-9-]+)$/.exec(path);
+  const current = cmsPath
+    ? await db.prepare(`SELECT a.id, a.category_id, c.slug AS category_slug
+        FROM articles a LEFT JOIN categories c ON c.id = a.category_id
+        WHERE a.slug = ? AND a.status = 'published'`).bind(cmsPath[1]).first()
+    : null;
+  if (!legacy && !current) return json([], 404);
+
+  const category = legacy
+    ? await db.prepare("SELECT id, slug AS category_slug FROM categories WHERE slug = ?").bind(ARCHIVE_CATEGORY).first()
+    : current;
+  const categoryId = legacy ? category?.id : current.category_id;
+  const currentId = current?.id ?? 0;
+  const source = `SELECT id, title, slug, cover_image, published_at, category_id
+    FROM articles WHERE status = 'published' AND id != ?`;
+  const order = "ORDER BY published_at DESC, id DESC LIMIT 3";
+  const newest = db.prepare(`${source} ${order}`).bind(currentId);
+  const queries = categoryId
+    ? [newest, db.prepare(`${source} AND category_id = ? ${order}`).bind(currentId, categoryId)]
+    : [newest];
+
+  // Read the newest few from each group, then rank them together with the archive.
+  const batches = await db.batch(queries);
+  const cms = new Map();
+  for (const batch of batches) {
+    for (const row of batch.results) {
+      cms.set(row.id, {
+        title: row.title,
+        href: `/tin-tuc/${row.slug}`,
+        cover_image: row.cover_image,
+        published_at: row.published_at,
+        sameCategory: Boolean(categoryId && row.category_id === categoryId)
+      });
+    }
+  }
+
+  const archived = archive.filter((article) => article.href !== path).map((article) => ({
+    ...article,
+    sameCategory: Boolean(legacy) || category?.category_slug === ARCHIVE_CATEGORY
+  }));
+  const related = [...cms.values(), ...archived]
+    .sort((a, b) => Number(b.sameCategory) - Number(a.sameCategory) ||
+      (b.published_at || "").localeCompare(a.published_at || "") ||
+      a.href.localeCompare(b.href))
+    .slice(0, 3)
+    .map(({ sameCategory, ...article }) => article);
+  return Response.json(related, { headers: { "Cache-Control": "public, max-age=120" } });
+}
+
 async function api(request, env, url) {
   if (!env.DB) return json({ error: "Chưa kết nối cơ sở dữ liệu D1." }, 503);
   const path = url.pathname;
@@ -94,6 +149,7 @@ async function api(request, env, url) {
     if (!await isAdmin(request, env)) return json({ error: "Vui lòng đăng nhập." }, 401);
     if (request.method !== "GET" && !sameOrigin(request)) return json({ error: "Yêu cầu không hợp lệ." }, 403);
     if (parts[2] === "articles") return adminArticles(request, env, parts[3]);
+    if (parts[2] === "archive" && request.method === "GET") return json(archive);
     if (parts[2] === "categories" && request.method === "GET") {
       const { results } = await env.DB.prepare("SELECT id, name, slug FROM categories ORDER BY name").all();
       return json(results);
@@ -110,6 +166,8 @@ async function api(request, env, url) {
     }
     return json({ error: "Không tìm thấy API." }, 404);
   }
+
+  if (path === "/api/related" && request.method === "GET") return relatedArticles(env.DB, url);
 
   if (parts[1] === "articles" && request.method === "GET" && parts[2]) {
     const row = await env.DB.prepare("SELECT a.title, a.slug, a.summary, a.body, a.cover_image, a.published_at, c.name AS category FROM articles a LEFT JOIN categories c ON c.id = a.category_id WHERE a.slug = ? AND a.status = 'published'").bind(parts[2]).first();

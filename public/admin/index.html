@@ -19,7 +19,17 @@
     <section id="workspace" class="hidden">
       <div id="notice" class="notice">Ảnh bìa: nhập URL ảnh công khai hoặc dùng đường dẫn ảnh sẵn có trên site. Bài viết hỗ trợ Markdown đơn giản.</div>
       <div class="layout">
-        <aside class="panel"><h2>Bài viết</h2><button id="newArticle" type="button">+ Viết bài mới</button> <button id="newCategory" class="secondary" type="button">+ Danh mục</button><div id="articleList"></div></aside>
+        <aside class="panel">
+          <h2>Bài viết</h2>
+          <button id="newArticle" type="button">+ Viết bài mới</button>
+          <button id="newCategory" class="secondary" type="button">+ Danh mục</button>
+          <div id="articleList"></div>
+          <details open>
+            <summary><strong>Tin đã đăng trước CMS</strong></summary>
+            <p class="muted">Mở trang gốc để xem các tin lưu trữ.</p>
+            <div id="archiveList"></div>
+          </details>
+        </aside>
         <section class="panel">
           <h1 id="formHeading">Bài viết mới</h1>
           <form id="articleForm">

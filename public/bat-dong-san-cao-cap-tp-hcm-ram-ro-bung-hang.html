@@ -29,6 +29,8 @@
             $('nav.menu1').mmenu();
         });
     </script>
+    <link href="/Content/Styles/news-cards.css" rel="stylesheet" />
+    <script src="/Content/Scripts/related-news.js" defer></script>
 </head>
 <body>
     <div runnat="Window" class="Window" id="pageMain_RD3396" apply="yPhM+NHI1I4udJTQGLC2n1sQffSVZ6WCdpJ2C/+XL+0=">
@@ -116,10 +118,11 @@ Tuy nhi&ecirc;n, một chuy&ecirc;n gia c&oacute; 15 năm theo d&otilde;i thị 
 
 		</div>
             <div class="sep20 clear"></div>
-            <div class="title-center">Bài viết khác</div>
-            <div class="list-item">
-                <div class="item-3">                        <div class="inner-item">                            <div class="intro-home">                                <a class="name" href="phan-khuc-bat-dong-san-cao-cap-tro-lai.html">Phân khúc bất động sản cao cấp trở lại</a>                                <div class="img">                                    <a href="phan-khuc-bat-dong-san-cao-cap-tro-lai.html">                                        <img src="Content/Images/FileUpload/2018/7/tin-tuc-10412e.jpg?W=410&amp;h=240&amp;mode=crop" /></a>                                    <div class="desc sub-4-row">Gần đến thời điểm chính sách cho người nước ngoài mua nhà có hiệu lực, bên cạnh một số doanh nghiệp (DN) có dự án mới đang kỳ vọng sẽ có đột biến thanh khoản, không ít chủ đầu tư khác có lượng hàng tồn kho từ nhiều năm trước cũng đang trông chờ vào một sự biến chuyển. Trong đó, có thể thấy sự trở lại mạnh mẽ của dòng phân khúc cao cấp với việc hàng loạt dự án bung hàng kèm những chương trình khuyến mãi bán hàng hấp dẫn.</div>                                </div>                            </div>                        </div>                    </div>
-            </div>
+            <section class="related-news" aria-label="Bài viết khác">
+                <div class="title-center" data-related-heading hidden>Bài viết khác</div>
+                <div class="news-grid" data-related-cards></div>
+                <p class="related-news-all"><a href="/tin-tuc">Xem tất cả tin tức</a></p>
+            </section>
             
         </div>
     

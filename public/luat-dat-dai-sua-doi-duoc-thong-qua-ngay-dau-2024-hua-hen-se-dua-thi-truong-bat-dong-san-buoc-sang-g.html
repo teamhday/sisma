@@ -30,6 +30,8 @@
             $('nav.menu1').mmenu();
         });
     </script>
+    <link href="/Content/Styles/news-cards.css" rel="stylesheet" />
+    <script src="/Content/Scripts/related-news.js" defer></script>
 </head>
 <body>
     <div runnat="Window" class="Window" id="pageMain_RD3186" apply="yPhM+NHI1I4udJTQGLC2n1sQffSVZ6WCdpJ2C/+XL+0=">
@@ -152,12 +154,11 @@
 
 		</div>
             <div class="sep20 clear"></div>
-            <div class="title-center">Bài viết khác</div>
-            <div class="list-item">
-                <div class="item-3">                        <div class="inner-item">                            <div class="intro-home">                                <a class="name" href="cong-ty-tnhh-dv-bds-hoang-nam-chinh-thuc-cat-noc-du-an-honas-residence.html">Chúc mừng Dự án Khu nhà ở Cao tầng Hoàng Nam - Honas Residence cất nóc vượt tiến độ.</a>                                <div class="img">                                    <a href="cong-ty-tnhh-dv-bds-hoang-nam-chinh-thuc-cat-noc-du-an-honas-residence.html">                                        <img src="Content/Images/FileUpload/2023/7/6a1429f5-6499-4ef4-90a9-9cb21ff5573c0412e.jpg?W=410&amp;h=240&amp;mode=crop" /></a>                                    <div class="desc sub-4-row">- Sáng ngày 07/07/2023, tại Đại lộ Mỹ Phước - Tân Vạn, Thành phố Dĩ An. Chủ Đầu Tư - Công ty TNHH Dịch Vụ BDS & Xây Dựng Hoàng Nam, Đơn vị QLDA & TVGS - Công ty CP Tư Vấn SISMA và Đơn vị Tổng thầu thi công - Công ty CP Xây Dựng An Phong đã hân hoan tổ chức thành công buổi lễ cất nóc Dự án Khu nhà ở Cao tầng Hoàng Nam - Honas Residence gồm 02 tầng hầm và 29 tầng căn hộ.  </div>                                </div>                            </div>                        </div>                    </div><div class="item-3">                        <div class="inner-item">                            <div class="intro-home">                                <a class="name" href="hoang-thinh-nhan-bang-khen-bo-xay-dung-nam-2018.html">Công ty Cổ phần TVGS & QLDA Hoàng Thịnh nhận Bằng khen Bộ Xây Dựng năm 2018</a>                                <div class="img">                                    <a href="hoang-thinh-nhan-bang-khen-bo-xay-dung-nam-2018.html">                                        <img src="Content/Images/FileUpload/2018/7/hoang-thinh-fix0-1412e.jpg?W=410&amp;h=240&amp;mode=crop" /></a>                                    <div class="desc sub-4-row">Vừa qua, Bộ Xây dựng đã có Quyết định số 510/QĐ-BXD ký ban hành ngày 17/04/2018 về việc tặng Bằng khen của Bộ trưởng Bộ Xây dựng cho các tập thể vì đã có công trình xây dựng đạt chất lượng cao năm 2018
-
- </div>                                </div>                            </div>                        </div>                    </div><div class="item-3">                        <div class="inner-item">                            <div class="intro-home">                                <a class="name" href="bat-dong-san-2018-tang-truong-tich-cuc.html">Bất động sản 2018 tăng trưởng tích cực</a>                                <div class="img">                                    <a href="bat-dong-san-2018-tang-truong-tich-cuc.html">                                        <img src="Content/Images/FileUpload/2018/7/grand-riverside0-1412e.jpg?W=410&amp;h=240&amp;mode=crop" /></a>                                    <div class="desc sub-4-row">Ông Lê Hoàng Châu, chủ tịch Hiệp hội Bất động sản TP.HCM (HoREA), nhận định thị trường bất động sản năm 2018 nhiều khả năng giữ được ổn định và sẽ tiếp tục tăng trưởng tích cực.</div>                                </div>                            </div>                        </div>                    </div>
-            </div>
+            <section class="related-news" aria-label="Bài viết khác">
+                <div class="title-center" data-related-heading hidden>Bài viết khác</div>
+                <div class="news-grid" data-related-cards></div>
+                <p class="related-news-all"><a href="/tin-tuc">Xem tất cả tin tức</a></p>
+            </section>
             
         </div>
     

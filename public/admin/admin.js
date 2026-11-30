@@ -16,6 +16,33 @@ function showLoggedIn() {
   workspace.classList.remove("hidden");
   $("#logout").classList.remove("hidden");
   loadWorkspace();
+  loadArchive();
+}
+
+async function loadArchive() {
+  const list = $("#archiveList");
+  try {
+    const articles = await api("admin/archive");
+    const entries = articles.map((article) => {
+      const entry = document.createElement("div");
+      entry.className = "entry";
+      const link = document.createElement("a");
+      link.href = article.href;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.textContent = article.title;
+      entry.append(link);
+      if (article.published_at) {
+        const date = document.createElement("small");
+        date.textContent = article.published_at.split("-").reverse().join("/");
+        entry.append(document.createElement("br"), date);
+      }
+      return entry;
+    });
+    list.replaceChildren(...entries);
+  } catch {
+    list.textContent = "Chưa tải được danh sách tin lưu trữ.";
+  }
 }
 
 async function loadWorkspace() {

@@ -30,6 +30,8 @@
             $('nav.menu1').mmenu();
         });
     </script>
+    <link href="/Content/Styles/news-cards.css" rel="stylesheet" />
+    <script src="/Content/Scripts/related-news.js" defer></script>
 </head>
 <body>
     <div runnat="Window" class="Window" id="pageMain_RD3576" apply="yPhM+NHI1I4udJTQGLC2n1sQffSVZ6WCdpJ2C/+XL+0=">
@@ -114,10 +116,11 @@ Tổng gi&aacute;m đốc điều h&agrave;nh CBRE Việt Nam &ndash; &ocirc;ng 
 
 		</div>
             <div class="sep20 clear"></div>
-            <div class="title-center">Bài viết khác</div>
-            <div class="list-item">
-                
-            </div>
+            <section class="related-news" aria-label="Bài viết khác">
+                <div class="title-center" data-related-heading hidden>Bài viết khác</div>
+                <div class="news-grid" data-related-cards></div>
+                <p class="related-news-all"><a href="/tin-tuc">Xem tất cả tin tức</a></p>
+            </section>
             
         </div>
     
