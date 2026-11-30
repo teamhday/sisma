@@ -1,0 +1,49 @@
+.editor-label { font-weight: 600; margin: 14px 0 6px; }
+.editor-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px;
+    border: 1px solid #bdc9d5;
+    border-bottom: 0;
+    border-radius: 6px 6px 0 0;
+    background: #f3f6f9;
+}
+.editor-tools button, .editor-tools select {
+    width: auto;
+    padding: 6px 8px;
+    border: 1px solid #bdc9d5;
+    border-radius: 4px;
+    background: white;
+    color: #243447;
+    font-size: 14px;
+}
+.editor-tools button:hover, .editor-tools button[aria-pressed="true"] {
+    background: #dcecf7;
+    border-color: #176ca5;
+}
+.article-editor {
+    min-height: 260px;
+    max-height: 68vh;
+    overflow: auto;
+    overflow-wrap: anywhere;
+    padding: 12px;
+    border: 1px solid #bdc9d5;
+    border-radius: 0 0 6px 6px;
+    background: white;
+    line-height: 1.6;
+}
+.article-editor:focus { outline: 2px solid #176ca5; outline-offset: -1px; }
+.article-editor:empty::before { content: attr(data-placeholder); color: #697987; pointer-events: none; }
+.article-editor img { max-width: 100%; height: auto; }
+.article-editor p { margin: 0 0 .85em; }
+.article-editor blockquote { margin: 1em 0; padding-left: .8em; border-left: 3px solid #bdc9d5; }
+.article-editor font[size="1"] { font-size: 12px; }
+.article-editor font[size="2"] { font-size: 14px; }
+.article-editor font[size="3"] { font-size: 16px; }
+.article-editor font[size="4"] { font-size: 18px; }
+.article-editor font[size="5"] { font-size: 22px; }
+.article-editor font[size="6"] { font-size: 28px; }
+.article-editor font[size="7"] { font-size: 36px; }
+#bodyInsert { width: min(440px, calc(100% - 30px)); padding: 20px; border: 1px solid #bdc9d5; border-radius: 8px; }
+#bodyInsert::backdrop { background: #1b2a3c88; }

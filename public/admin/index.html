@@ -8,6 +8,7 @@
     :root{font-family:Arial,sans-serif;color:#243447;background:#f3f6f9}*{box-sizing:border-box}body{margin:0}header{background:#174f7b;color:#fff;padding:16px max(20px,calc((100% - 1120px)/2));display:flex;justify-content:space-between;align-items:center}header a,header button{color:inherit}main{max-width:1120px;margin:30px auto;padding:0 18px}.panel{background:white;border:1px solid #dce4ec;border-radius:8px;padding:22px;margin-bottom:18px;box-shadow:0 2px 8px #1a3c5510}.login{max-width:420px;margin:10vh auto}h1{font-size:24px;margin:0 0 18px}h2{font-size:19px;margin:0 0 16px}label{display:block;font-weight:600;margin:14px 0 6px}input,textarea,select{width:100%;padding:10px;border:1px solid #bdc9d5;border-radius:5px;font:inherit}textarea{min-height:260px;resize:vertical}button{border:0;border-radius:5px;padding:10px 15px;background:#176ca5;color:white;font:inherit;cursor:pointer}button.secondary{background:#667788}button.danger{background:#b33c38}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.layout{display:grid;grid-template-columns:350px 1fr;gap:18px}.entry{border-top:1px solid #e6ebf0;padding:12px 2px;cursor:pointer}.entry:hover{background:#f6f9fb}.entry small{color:#6a7987}.status{font-size:12px;padding:3px 7px;border-radius:20px;background:#edf1f4}.status.published{background:#e4f5eb;color:#17643a}.row{display:flex;gap:10px}.row>*{flex:1}.notice{padding:10px;background:#fff2d9;border-radius:5px;margin:12px 0;color:#704d00}.error{color:#a22}.muted{color:#697987;font-size:14px}.hidden{display:none!important}@media(max-width:760px){.layout{grid-template-columns:1fr}header{padding:15px 18px}main{margin-top:18px}}
   </style>
   <link rel="stylesheet" href="/admin/cover-picker.css">
+  <link rel="stylesheet" href="/admin/article-editor.css">
 </head>
 <body>
   <header><strong>SISMA · Quản trị tin tức</strong><div><a href="/tin-tuc.html">Xem website</a> <button id="logout" class="secondary hidden" type="button">Đăng xuất</button></div></header>
@@ -18,7 +19,6 @@
       <form id="loginForm"><label for="password">Mật khẩu</label><input id="password" type="password" autocomplete="current-password" required><p id="loginError" class="error"></p><button>Đăng nhập</button></form>
     </section>
     <section id="workspace" class="hidden">
-      <div id="notice" class="notice">Nội dung bài viết hỗ trợ Markdown đơn giản.</div>
       <div class="layout">
         <aside class="panel">
           <h2>Bài viết</h2>
@@ -48,7 +48,42 @@
             <input id="cover" aria-label="Đường dẫn ảnh bìa" placeholder="Hoặc nhập URL ảnh HTTPS">
             <p id="coverStatus" class="muted" role="status" hidden></p>
             <img id="coverPreview" alt="Xem trước ảnh bìa" hidden>
-            <label for="body">Nội dung bài viết</label><textarea id="body" placeholder="# Tiêu đề phụ&#10;&#10;Viết nội dung tại đây. Có thể dùng **chữ đậm**, *chữ nghiêng*, [liên kết](https://example.com), và danh sách bắt đầu bằng - ."></textarea>
+            <div id="bodyLabel" class="editor-label">Nội dung bài viết</div>
+            <div id="bodyTools" class="editor-tools" role="group" aria-label="Định dạng nội dung">
+              <button type="button" data-command="bold" aria-label="In đậm" title="In đậm (Ctrl+B)"><b>B</b></button>
+              <button type="button" data-command="italic" aria-label="In nghiêng" title="In nghiêng (Ctrl+I)"><i>I</i></button>
+              <button type="button" data-command="underline" aria-label="Gạch chân" title="Gạch chân (Ctrl+U)"><u>U</u></button>
+              <select data-command="fontSize" aria-label="Cỡ chữ">
+                <option value="">Cỡ chữ</option>
+                <option value="1">12 px</option>
+                <option value="2">14 px</option>
+                <option value="3">16 px</option>
+                <option value="4">18 px</option>
+                <option value="5">22 px</option>
+                <option value="6">28 px</option>
+                <option value="7">36 px</option>
+              </select>
+              <select data-command="formatBlock" aria-label="Kiểu đoạn">
+                <option value="">Kiểu đoạn</option>
+                <option value="p">Đoạn văn</option>
+                <option value="h2">Tiêu đề phụ</option>
+                <option value="h3">Tiêu đề nhỏ</option>
+                <option value="blockquote">Trích dẫn</option>
+              </select>
+              <select id="bodyAlignment" aria-label="Căn lề">
+                <option value="">Căn lề</option>
+                <option value="justifyLeft">Căn trái</option>
+                <option value="justifyCenter">Căn giữa</option>
+                <option value="justifyRight">Căn phải</option>
+                <option value="justifyFull">Căn đều</option>
+              </select>
+              <button type="button" data-command="insertUnorderedList" aria-label="Danh sách dấu đầu dòng" title="Danh sách dấu đầu dòng">• Danh sách</button>
+              <button type="button" data-command="insertOrderedList" aria-label="Danh sách đánh số" title="Danh sách đánh số">1. Danh sách</button>
+              <button type="button" data-insert="link">Liên kết</button>
+              <button type="button" data-insert="image">Chèn ảnh</button>
+              <button type="button" data-command="removeFormat" title="Xóa định dạng chữ đã chọn">Xóa định dạng</button>
+            </div>
+            <div id="body" class="article-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="bodyLabel" data-placeholder="Viết nội dung bài tại đây…" spellcheck="true"></div>
             <label for="status">Trạng thái</label><select id="status"><option value="draft">Lưu bản nháp</option><option value="published">Đăng công khai</option></select>
             <p id="formError" class="error"></p>
             <div class="toolbar"><button id="saveArticle" type="submit">Lưu bài</button><button id="deleteArticle" class="danger hidden" type="button">Xóa bài</button><button id="clearForm" class="secondary" type="button">Làm mới</button></div>
@@ -67,6 +102,22 @@
     <p id="coverResults" class="muted" role="status"></p>
     <div id="coverChoices"></div>
     <button id="moreCovers" type="button" class="secondary" hidden>Xem thêm ảnh</button>
+  </dialog>
+  <dialog id="bodyInsert" aria-labelledby="bodyInsertTitle">
+    <form id="bodyInsertForm">
+      <h2 id="bodyInsertTitle"></h2>
+      <label for="bodyInsertUrl">Đường dẫn</label>
+      <input id="bodyInsertUrl" placeholder="https://… hoặc /Content/Images/…" required>
+      <div id="bodyInsertDescription" hidden>
+        <label for="bodyInsertAlt">Mô tả ảnh</label>
+        <input id="bodyInsertAlt" maxlength="300">
+      </div>
+      <p id="bodyInsertError" class="error" role="status"></p>
+      <div class="toolbar">
+        <button type="submit">Chèn</button>
+        <button id="bodyInsertCancel" type="button" class="secondary">Hủy</button>
+      </div>
+    </form>
   </dialog>
   <script src="/admin/admin.js" type="module"></script>
 </body>

@@ -9,7 +9,7 @@ Sau khi Worker có mã CMS, mở **Settings → Runtime variables and secrets** 
 - ADMIN_PASSWORD — mật khẩu quản trị dài và riêng biệt.
 - ADMIN_SESSION_SECRET — chuỗi ngẫu nhiên riêng, tối thiểu 32 byte.
 
-Lưu cấu hình rồi mở https://sisma.vn/admin/. Có thể tạo danh mục, viết bài bằng Markdown, lưu nháp và đăng công khai. Tin mới xuất hiện cùng tin cũ tại /tin-tuc và mỗi bài mới có URL dạng /tin-tuc/ten-bai.
+Lưu cấu hình rồi mở https://sisma.vn/admin/. Có thể tạo danh mục, soạn bài bằng thanh định dạng trực quan, lưu nháp và đăng công khai. Bài cũ viết bằng Markdown vẫn mở được trong trình soạn thảo. Tin mới xuất hiện cùng tin cũ tại /tin-tuc và mỗi bài mới có URL dạng /tin-tuc/ten-bai.
 
 ## Ảnh bìa
 

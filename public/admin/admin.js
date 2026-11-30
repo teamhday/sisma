@@ -1,4 +1,5 @@
 import { createCoverPicker } from "./cover-picker.js";
+import { createArticleEditor } from "./article-editor.js";
 
 const $ = (selector) => document.querySelector(selector);
 const loginPanel = $("#loginPanel");
@@ -8,6 +9,8 @@ const fields = { id: $("#articleId"), title: $("#title"), slug: $("#slug"), summ
 const coverPicker = createCoverPicker(fields.cover, (image) => api("admin/cover-images", {
   method: "POST", body: image, headers: { "Content-Type": image.type }
 }));
+const articleEditor = createArticleEditor(fields.body);
+articleEditor.load();
 let saving = false;
 
 async function api(path, options = {}) {
@@ -74,7 +77,7 @@ function editArticle(article) {
   fields.slug.value = article.slug;
   fields.summary.value = article.summary || "";
   coverPicker.setUrl(article.cover_image);
-  fields.body.value = article.body || "";
+  articleEditor.load(article.body || "");
   fields.status.value = article.status;
   fields.category.value = article.category_id || "";
   $("#formHeading").textContent = "Chỉnh sửa bài viết";
@@ -86,6 +89,7 @@ function editArticle(article) {
 function clearForm() {
   form.reset();
   coverPicker.setUrl("");
+  articleEditor.load();
   fields.id.value = "";
   $("#formHeading").textContent = "Bài viết mới";
   $("#deleteArticle").classList.add("hidden");
@@ -114,16 +118,17 @@ form.addEventListener("submit", async (event) => {
   saving = true;
   $("#saveArticle").disabled = true;
   coverPicker.setBusy(true);
+  articleEditor.setBusy(true);
   $("#formError").textContent = "";
   const data = {
     title: fields.title.value,
     slug: fields.slug.value,
     summary: fields.summary.value,
-    body: fields.body.value,
     status: fields.status.value,
     category_id: fields.category.value
   };
   try {
+    data.body = articleEditor.value();
     const endpoint = fields.id.value ? `admin/articles/${fields.id.value}` : "admin/articles";
     data.cover_image = await coverPicker.save();
     await api(endpoint, { method: fields.id.value ? "PUT" : "POST", body: JSON.stringify(data) });
@@ -135,6 +140,7 @@ form.addEventListener("submit", async (event) => {
     saving = false;
     $("#saveArticle").disabled = false;
     coverPicker.setBusy(false);
+    articleEditor.setBusy(false);
   }
 });
 

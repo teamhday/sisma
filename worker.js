@@ -1,5 +1,6 @@
 import { archive } from "./news-archive.js";
 import { COVER_IMAGE_PATH, serveCover, uploadCover } from "./cover-images.js";
+import { renderArticleBody, validateArticleBody } from "./public/admin/article-format.js";
 
 const COOKIE = "sisma_admin";
 const SESSION_SECONDS = 60 * 60 * 12;
@@ -16,30 +17,6 @@ function slugify(value) {
 
 function escapeHtml(value = "") {
   return String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
-}
-
-function markdown(source = "") {
-  const escaped = escapeHtml(source);
-  return escaped.split(/\n{2,}/).map((block) => {
-    const trimmed = block.trim();
-    if (!trimmed) return "";
-    const heading = trimmed.match(/^(#{1,3})\s+(.+)$/);
-    if (heading) {
-      const level = heading[1].length + 1;
-      return `<h${level}>${inline(heading[2])}</h${level}>`;
-    }
-    if (/^[-*]\s/m.test(trimmed)) {
-      const items = trimmed.split("\n").filter((line) => /^[-*]\s/.test(line)).map((line) => `<li>${inline(line.replace(/^[-*]\s/, ""))}</li>`).join("");
-      return `<ul>${items}</ul>`;
-    }
-    return `<p>${trimmed.split("\n").map(inline).join("<br>")}</p>`;
-  }).join("\n");
-}
-
-function inline(text) {
-  return text.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-    .replace(/\*(.+?)\*/g, "<em>$1</em>")
-    .replace(/\[(.+?)\]\((https:\/\/[^\s)]+)\)/g, '<a href="$2" rel="nofollow noopener">$1</a>');
 }
 
 function cookieValue(request) {
@@ -201,7 +178,9 @@ async function adminArticles(request, env, id) {
   const data = await request.json();
   const title = String(data.title || "").trim().slice(0, 240);
   const summary = String(data.summary || "").trim().slice(0, 1200);
-  const body = String(data.body || "").slice(0, 500000);
+  const body = String(data.body || "");
+  try { validateArticleBody(body); }
+  catch { return json({ error: "Nội dung quá dài hoặc có định dạng không hợp lệ." }, 400); }
   const cover = String(data.cover_image || "").trim().slice(0, 2000);
   if (!title) return json({ error: "Vui lòng nhập tiêu đề." }, 400);
   if (cover && !/^https:\/\//i.test(cover) && !cover.startsWith("/Content/Images/") && !COVER_IMAGE_PATH.test(cover)) {
@@ -294,7 +273,7 @@ async function articlePage(article, requestUrl, assets) {
       element(el) { el.setInnerContent(article.title); }
     })
     .on("[data-news-body]", {
-      element(el) { el.setInnerContent(summary + cover + markdown(article.body), { html: true }); }
+      element(el) { el.setInnerContent(summary + cover + renderArticleBody(article.body), { html: true }); }
     })
     .transform(response);
 }
