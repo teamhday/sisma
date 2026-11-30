@@ -9,7 +9,13 @@ Sau khi Worker có mã CMS, mở **Settings → Runtime variables and secrets** 
 - ADMIN_PASSWORD — mật khẩu quản trị dài và riêng biệt.
 - ADMIN_SESSION_SECRET — chuỗi ngẫu nhiên riêng, tối thiểu 32 byte.
 
-Lưu cấu hình rồi mở https://sisma.vn/admin/. Có thể tạo danh mục, viết bài bằng Markdown, lưu nháp và đăng công khai. Tin mới xuất hiện cùng tin cũ tại /tin-tuc và mỗi bài mới có URL dạng /tin-tuc/ten-bai. Ảnh bìa dùng đường dẫn ảnh sẵn có hoặc URL HTTPS.
+Lưu cấu hình rồi mở https://sisma.vn/admin/. Có thể tạo danh mục, viết bài bằng Markdown, lưu nháp và đăng công khai. Tin mới xuất hiện cùng tin cũ tại /tin-tuc và mỗi bài mới có URL dạng /tin-tuc/ten-bai.
+
+## Ảnh bìa
+
+Trong trang quản trị, chọn ảnh đã có trên website, tải ảnh JPEG/PNG/WebP từ máy hoặc nhập URL HTTPS. Ảnh từ máy được xem trước ngay và được nén khi bấm Lưu bài. Ảnh sau khi nén tối đa 500 KB. Kho ảnh tải lên giới hạn 50 MB và dùng bảng riêng trong D1, thiết lập bằng migrations/0002_cms_cover_images.sql.
+
+Khi thêm hoặc xóa ảnh trực tiếp trong public/Content/Images, chạy `node scripts/build-image-library.mjs` rồi commit cả public/admin/site-images.json để cập nhật trình chọn ảnh.
 
 ## Chạy trên máy
 

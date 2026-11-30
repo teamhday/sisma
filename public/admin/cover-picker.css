@@ -1,0 +1,37 @@
+#cover { margin-top: 8px; }
+#coverPreview { max-width: 100%; max-height: 220px; margin-top: 10px; border-radius: 6px; }
+#coverStatus.error { color: #a22; }
+#coverLibrary {
+    width: min(760px, calc(100% - 30px));
+    max-height: 84vh;
+    padding: 20px;
+    border: 1px solid #dce4ec;
+    border-radius: 8px;
+    color: inherit;
+}
+#coverLibrary::backdrop { background: #1b2a3c88; }
+.cover-library-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.cover-library-heading h2 { margin: 0; }
+#coverChoices {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+    gap: 10px;
+}
+#coverChoices button {
+    padding: 6px;
+    border: 1px solid #dce4ec;
+    background: #f6f9fb;
+    color: #243447;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+#coverChoices button:hover, #coverChoices button:focus-visible { border-color: #176ca5; background: #e2eff8; }
+#coverChoices img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    margin-bottom: 4px;
+}
+#moreCovers { margin-top: 12px; }
+#workspace button:disabled { cursor: wait; opacity: .65; }

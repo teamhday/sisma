@@ -1,8 +1,14 @@
+import { createCoverPicker } from "./cover-picker.js";
+
 const $ = (selector) => document.querySelector(selector);
 const loginPanel = $("#loginPanel");
 const workspace = $("#workspace");
 const form = $("#articleForm");
 const fields = { id: $("#articleId"), title: $("#title"), slug: $("#slug"), summary: $("#summary"), cover: $("#cover"), body: $("#body"), status: $("#status"), category: $("#category") };
+const coverPicker = createCoverPicker(fields.cover, (image) => api("admin/cover-images", {
+  method: "POST", body: image, headers: { "Content-Type": image.type }
+}));
+let saving = false;
 
 async function api(path, options = {}) {
   const response = await fetch(`/api/${path}`, { credentials: "same-origin", ...options, headers: { "Content-Type": "application/json", ...(options.headers || {}) } });
@@ -62,11 +68,12 @@ function escapeText(value) {
 }
 
 function editArticle(article) {
+  if (saving) return;
   fields.id.value = article.id;
   fields.title.value = article.title;
   fields.slug.value = article.slug;
   fields.summary.value = article.summary || "";
-  fields.cover.value = article.cover_image || "";
+  coverPicker.setUrl(article.cover_image);
   fields.body.value = article.body || "";
   fields.status.value = article.status;
   fields.category.value = article.category_id || "";
@@ -78,6 +85,7 @@ function editArticle(article) {
 
 function clearForm() {
   form.reset();
+  coverPicker.setUrl("");
   fields.id.value = "";
   $("#formHeading").textContent = "Bài viết mới";
   $("#deleteArticle").classList.add("hidden");
@@ -102,32 +110,43 @@ $("#loginForm").addEventListener("submit", async (event) => {
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
+  if (saving) return;
+  saving = true;
+  $("#saveArticle").disabled = true;
+  coverPicker.setBusy(true);
   $("#formError").textContent = "";
   const data = {
     title: fields.title.value,
     slug: fields.slug.value,
     summary: fields.summary.value,
-    cover_image: fields.cover.value,
     body: fields.body.value,
     status: fields.status.value,
     category_id: fields.category.value
   };
   try {
     const endpoint = fields.id.value ? `admin/articles/${fields.id.value}` : "admin/articles";
+    data.cover_image = await coverPicker.save();
     await api(endpoint, { method: fields.id.value ? "PUT" : "POST", body: JSON.stringify(data) });
     clearForm();
     await loadWorkspace();
-  } catch (error) { $("#formError").textContent = error.message; }
+  } catch (error) {
+    $("#formError").textContent = error.message;
+  } finally {
+    saving = false;
+    $("#saveArticle").disabled = false;
+    coverPicker.setBusy(false);
+  }
 });
 
 $("#deleteArticle").addEventListener("click", async () => {
-  if (!fields.id.value || !window.confirm("Xóa bài viết này?")) return;
+  if (saving || !fields.id.value || !window.confirm("Xóa bài viết này?")) return;
   try { await api(`admin/articles/${fields.id.value}`, { method: "DELETE" }); clearForm(); await loadWorkspace(); }
   catch (error) { $("#formError").textContent = error.message; }
 });
 
-$("#newArticle").addEventListener("click", clearForm);
-$("#clearForm").addEventListener("click", clearForm);
+for (const button of [$("#newArticle"), $("#clearForm")]) {
+  button.addEventListener("click", () => { if (!saving) clearForm(); });
+}
 $("#newCategory").addEventListener("click", async () => {
   const name = window.prompt("Tên danh mục mới:");
   if (!name?.trim()) return;

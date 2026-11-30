@@ -1,4 +1,5 @@
 import { archive } from "./news-archive.js";
+import { COVER_IMAGE_PATH, serveCover, uploadCover } from "./cover-images.js";
 
 const COOKIE = "sisma_admin";
 const SESSION_SECONDS = 60 * 60 * 12;
@@ -150,6 +151,7 @@ async function api(request, env, url) {
     if (request.method !== "GET" && !sameOrigin(request)) return json({ error: "Yêu cầu không hợp lệ." }, 403);
     if (parts[2] === "articles") return adminArticles(request, env, parts[3]);
     if (parts[2] === "archive" && request.method === "GET") return json(archive);
+    if (path === "/api/admin/cover-images" && request.method === "POST") return uploadCover(request, env.DB);
     if (parts[2] === "categories" && request.method === "GET") {
       const { results } = await env.DB.prepare("SELECT id, name, slug FROM categories ORDER BY name").all();
       return json(results);
@@ -202,7 +204,13 @@ async function adminArticles(request, env, id) {
   const body = String(data.body || "").slice(0, 500000);
   const cover = String(data.cover_image || "").trim().slice(0, 2000);
   if (!title) return json({ error: "Vui lòng nhập tiêu đề." }, 400);
-  if (cover && !/^https:\/\//i.test(cover) && !cover.startsWith("/Content/Images/")) return json({ error: "Ảnh cần dùng đường dẫn https hoặc ảnh trong thư mục Content/Images." }, 400);
+  if (cover && !/^https:\/\//i.test(cover) && !cover.startsWith("/Content/Images/") && !COVER_IMAGE_PATH.test(cover)) {
+    return json({ error: "Chọn ảnh trên website, tải ảnh lên hoặc nhập URL HTTPS." }, 400);
+  }
+  const uploaded = COVER_IMAGE_PATH.exec(cover);
+  if (uploaded && !await env.DB.prepare("SELECT 1 FROM cms_cover_images WHERE id = ?").bind(uploaded[1]).first()) {
+    return json({ error: "Không tìm thấy ảnh bìa đã tải lên. Hãy chọn lại ảnh." }, 400);
+  }
   let slug = slugify(data.slug || title);
   if (!slug) return json({ error: "Đường dẫn bài viết không hợp lệ." }, 400);
   if (!id) {
@@ -293,6 +301,14 @@ async function articlePage(article, requestUrl, assets) {
 
 async function fetchRequest(request, env) {
   const url = new URL(request.url);
+  const media = COVER_IMAGE_PATH.exec(url.pathname);
+  if (media && (request.method === "GET" || request.method === "HEAD")) {
+    try { return await serveCover(request, env.DB, media[1], () => isAdmin(request, env)); }
+    catch (error) {
+      console.error("CMS cover image error", error);
+      return new Response(null, { status: 503 });
+    }
+  }
   if (url.pathname.startsWith("/api/")) {
     try { return await api(request, env, url); }
     catch (error) { console.error("CMS API error", error); return json({ error: "Có lỗi khi xử lý dữ liệu." }, 500); }
