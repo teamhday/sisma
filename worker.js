@@ -3,6 +3,8 @@ import { COVER_IMAGE_PATH, serveCover, uploadCover } from "./cover-images.js";
 import { renderArticleBody, validateArticleBody } from "./public/admin/article-format.js";
 import { adminHomepage, publicHomepage } from "./homepage-settings.js";
 import { adminSitePages, siteContent } from "./site-pages.js";
+import { adminProjects, resolveProject } from "./projects.js";
+import { renderProjectPage } from "./project-page.js";
 
 const COOKIE = "sisma_admin";
 const SESSION_SECONDS = 60 * 60 * 12;
@@ -133,6 +135,7 @@ async function api(request, env, url) {
     if (path === "/api/admin/cover-images" && request.method === "POST") return uploadCover(request, env.DB);
     if (path === "/api/admin/homepage") return adminHomepage(request, env.DB);
     if (parts[2] === "pages" && parts.length <= 4) return adminSitePages(env.DB, request, parts[3]);
+    if (parts[2] === "projects" && parts.length <= 4) return adminProjects(env.DB, request, parts[3]);
     if (parts[2] === "categories" && request.method === "GET") {
       const { results } = await env.DB.prepare("SELECT id, name, slug FROM categories ORDER BY name").all();
       return json(results);
@@ -297,6 +300,17 @@ async function fetchRequest(request, env) {
   if (url.pathname.startsWith("/api/")) {
     try { return await api(request, env, url); }
     catch (error) { console.error("CMS API error", error); return json({ error: "Có lỗi khi xử lý dữ liệu." }, 500); }
+  }
+  if ((request.method === "GET" || request.method === "HEAD") && /^\/du-an(?:-can-ho|-biet-thu)?\//.test(url.pathname)) {
+    try {
+      const result = await resolveProject(env.DB, url.pathname);
+      if (result?.redirect) return Response.redirect(new URL(result.redirect, url), 301);
+      if (result?.missing) return new Response(request.method === "HEAD" ? null : "Không tìm thấy dự án.", { status: 404 });
+      if (result?.project) return await renderProjectPage(request, env.ASSETS, result.project, rootRelativeAttribute);
+    } catch (error) {
+      console.error("CMS project page error", error);
+      if (url.pathname.startsWith("/du-an/")) return new Response("Dự án tạm thời không khả dụng.", { status: 503 });
+    }
   }
   const articlePath = /^\/tin-tuc\/([a-z0-9-]+)\/?$/.exec(url.pathname);
   if (articlePath && (request.method === "GET" || request.method === "HEAD")) {

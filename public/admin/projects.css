@@ -1,0 +1,7 @@
+.projects-layout { display: grid; grid-template-columns: minmax(190px, 240px) minmax(0, 1fr); gap: 16px; }
+.projects-layout aside { padding: 14px; background: white; border: 1px solid #dce4ec; border-radius: 8px; align-self: start; }
+.project-list-item { display: block; width: 100%; text-align: left; color: #243447; background: #eff4f8; margin: 0 0 8px; overflow-wrap: anywhere; }
+.project-list-item[aria-current="true"], .project-tabs [aria-pressed="true"] { color: white; background: #176ca5; }
+.project-list-item small { display: block; margin-top: 4px; opacity: .8; }
+.project-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 750px) { .projects-layout, .project-fields { grid-template-columns: 1fr; } }

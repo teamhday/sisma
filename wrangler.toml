@@ -10,6 +10,7 @@ routes = [
 [assets]
 directory = "./public"
 binding = "ASSETS"
+run_worker_first = ["/du-an-can-ho/*", "/du-an-biet-thu/*"]
 
 [[d1_databases]]
 binding = "DB"

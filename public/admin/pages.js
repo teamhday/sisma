@@ -98,6 +98,10 @@ function setHelp() {
     const link = make("a", "Quản lý bài viết");
     link.href = "/admin/";
     help.append("Phần dưới chỉnh tiêu đề và lời giới thiệu trang Tin tức. ", link);
+  } else if (["du-an", "du-an-can-ho", "du-an-biet-thu", "du-an-dat-nen"].includes(slug)) {
+    const link = make("a", "Quản lý hồ sơ dự án");
+    link.href = "/admin/projects";
+    help.append("Danh sách lấy tự động từ hồ sơ và menu con đã chọn. ", link);
   } else if (slug === "lien-he") {
     help.textContent = "Chỉnh phần thông tin liên hệ hiển thị bên trái.";
   } else {

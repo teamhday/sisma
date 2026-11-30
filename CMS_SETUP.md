@@ -27,7 +27,13 @@ Thiết lập bảng homepage_settings bằng migrations/0003_homepage_settings.
 
 ## Trang trong menu
 
-Mở **Trang trong menu** để sửa tiêu đề hiển thị và nội dung của các trang được chọn. Trang Giới thiệu và các danh sách Dự án cũng có thể chỉnh thẻ, ảnh và liên kết. Dữ liệu lưu trong site_pages, thiết lập bằng migrations/0004_site_pages.sql. Cấu trúc và liên kết của menu nằm trong giao diện hiện có.
+Mở **Trang trong menu** để sửa tiêu đề hiển thị và nội dung của các trang được chọn. Trang Giới thiệu cũng có thể chỉnh thẻ, ảnh và liên kết. Danh sách Dự án lấy từ hồ sơ dự án. Dữ liệu lưu trong site_pages, thiết lập bằng migrations/0004_site_pages.sql. Cấu trúc và liên kết của menu nằm trong giao diện hiện có.
+
+## Dự án
+
+Mở **Dự án** trong CMS để thêm hoặc sửa hồ sơ. Chọn menu con và trạng thái hiển thị. Dự án công khai xuất hiện ở menu mẹ và menu con tương ứng. Dự án mới dùng đường dẫn /du-an/ten-du-an. Sáu dự án cũ có sẵn để chỉnh và giữ đường dẫn cũ. Để trống phần Liên hệ nếu không cần hiển thị.
+
+Mỗi mục mặt bằng có tên và ảnh riêng, thuộc nhóm tầng hoặc căn hộ. Kho ảnh dùng chung hỗ trợ ảnh có sẵn và tải từ máy. Thiết lập bảng dự án bằng migrations/0005_projects.sql.
 
 ## Chạy trên máy
 

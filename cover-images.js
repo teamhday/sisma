@@ -59,7 +59,9 @@ export async function serveCover(request, db, id, verifyAdmin) {
     SELECT 1 FROM site_pages
     WHERE instr(json_extract(data, '$.body'), ?) > 0
       OR EXISTS (SELECT 1 FROM json_tree(site_pages.data, '$.cards') WHERE key = 'image' AND value = ?)
-  ) AS is_public FROM cms_cover_images WHERE id = ?`).bind(path, path, path, path, id).first();
+    UNION ALL
+    SELECT 1 FROM projects WHERE visibility = 'published' AND instr(data, ?) > 0
+  ) AS is_public FROM cms_cover_images WHERE id = ?`).bind(path, path, path, path, path, id).first();
   if (!image || (!image.is_public && !await verifyAdmin())) {
     return new Response(null, { status: 404, headers: { "Cache-Control": "no-store" } });
   }
