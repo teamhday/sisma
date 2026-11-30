@@ -1,0 +1,27 @@
+# CMS tin tức SISMA
+
+Cloudflare Workers phục vụ sisma.vn và www.sisma.vn qua Worker late-dust-d735. Cloudflare Workers Builds triển khai từ nhánh main của teamhday/sisma. Binding DB trỏ tới D1 sisma-cms. Các trang và ảnh hiện có tiếp tục được phục vụ từ public.
+
+## Đăng nhập quản trị
+
+Sau khi Worker có mã CMS, mở **Settings → Runtime variables and secrets** của Worker production và thêm hai giá trị loại **Secret**:
+
+- ADMIN_PASSWORD — mật khẩu quản trị dài và riêng biệt.
+- ADMIN_SESSION_SECRET — chuỗi ngẫu nhiên riêng, tối thiểu 32 byte.
+
+Lưu cấu hình rồi mở https://sisma.vn/admin/. Có thể tạo danh mục, viết bài bằng Markdown, lưu nháp và đăng công khai. Tin mới xuất hiện cùng tin cũ tại /tin-tuc và mỗi bài mới có URL dạng /tin-tuc/ten-bai. Ảnh bìa dùng đường dẫn ảnh sẵn có hoặc URL HTTPS.
+
+## Chạy trên máy
+
+Tạo tệp .dev.vars chứa hai secret dùng riêng cho máy local. Chạy các lệnh từ thư mục gốc:
+
+```powershell
+npx wrangler d1 migrations apply sisma-cms --local
+npx wrangler dev
+```
+
+Cấu trúc D1 nằm trong migrations/0001_cms.sql. Database production được khởi tạo một lần từ Cloudflare Dashboard. Migration dùng câu lệnh có thể chạy lại khi cần ghi nhận lịch sử bằng Wrangler.
+
+## Hạn mức
+
+Giữ tài khoản trên Workers Free. Các tệp tĩnh không tính vào hạn mức yêu cầu Worker. Các API và trang tin được tạo từ D1 chịu hạn mức Workers và D1. Ảnh hiện dùng tài nguyên tĩnh hoặc URL HTTPS, không cần Cloudflare R2.

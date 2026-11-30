@@ -1,4 +1,17 @@
 name = "late-dust-d735"
 compatibility_date = "2025-11-20"
+main = "./worker.js"
+keep_vars = true
+routes = [
+  { pattern = "sisma.vn/*", zone_name = "sisma.vn" },
+  { pattern = "www.sisma.vn/*", zone_name = "sisma.vn" }
+]
 
-assets = { directory = "./public" }
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sisma-cms"
+database_id = "b1d9e2b0-ebdb-4788-8ce5-a3b18fa5a7ff"

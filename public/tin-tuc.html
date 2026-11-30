@@ -207,6 +207,24 @@
         </div>
     
 </div><script id="script-server">$("#pageMain_RD363").data("paramPage","metaid=24&lang=vi");</script>
+<script>
+(function () {
+    var list = document.querySelector(".datalist-content");
+    if (!list) return;
+    var archivedArticles = list.innerHTML;
+    function safe(value) { return String(value || "").replace(/[&<>\"']/g, function (char) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[char]; }); }
+    fetch("/api/articles", { cache: "no-store" }).then(function (response) { return response.ok ? response.json() : []; }).then(function (articles) {
+        if (!articles.length) return;
+        var currentArticles = articles.map(function (article) {
+            var href = "/tin-tuc/" + encodeURIComponent(article.slug);
+            var image = article.cover_image ? '<a href="' + href + '"><img src="' + safe(article.cover_image) + '" alt="' + safe(article.title) + '"></a>' : "";
+            var date = article.published_at ? new Date(article.published_at).toLocaleDateString("vi-VN", { timeZone: "Asia/Bangkok" }) : "";
+            return '<div class="item-3"><div class="inner-item"><div class="intro-home"><a class="name" href="' + href + '">' + safe(article.title) + '</a><div class="img">' + image + '<div class="date">' + safe(date) + '</div><div class="desc sub-4-row">' + safe(article.summary) + '</div></div></div></div></div>';
+        }).join("");
+        list.innerHTML = '<div class="cms-current-news">' + currentArticles + '</div>' + archivedArticles;
+    }).catch(function () { /* Keep the archived static articles visible if the CMS is unavailable. */ });
+}());
+</script>
 </body>
 
 

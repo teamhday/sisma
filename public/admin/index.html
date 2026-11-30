@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Quản trị tin tức | SISMA</title>
+  <style>
+    :root{font-family:Arial,sans-serif;color:#243447;background:#f3f6f9}*{box-sizing:border-box}body{margin:0}header{background:#174f7b;color:#fff;padding:16px max(20px,calc((100% - 1120px)/2));display:flex;justify-content:space-between;align-items:center}header a,header button{color:inherit}main{max-width:1120px;margin:30px auto;padding:0 18px}.panel{background:white;border:1px solid #dce4ec;border-radius:8px;padding:22px;margin-bottom:18px;box-shadow:0 2px 8px #1a3c5510}.login{max-width:420px;margin:10vh auto}h1{font-size:24px;margin:0 0 18px}h2{font-size:19px;margin:0 0 16px}label{display:block;font-weight:600;margin:14px 0 6px}input,textarea,select{width:100%;padding:10px;border:1px solid #bdc9d5;border-radius:5px;font:inherit}textarea{min-height:260px;resize:vertical}button{border:0;border-radius:5px;padding:10px 15px;background:#176ca5;color:white;font:inherit;cursor:pointer}button.secondary{background:#667788}button.danger{background:#b33c38}.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.layout{display:grid;grid-template-columns:350px 1fr;gap:18px}.entry{border-top:1px solid #e6ebf0;padding:12px 2px;cursor:pointer}.entry:hover{background:#f6f9fb}.entry small{color:#6a7987}.status{font-size:12px;padding:3px 7px;border-radius:20px;background:#edf1f4}.status.published{background:#e4f5eb;color:#17643a}.row{display:flex;gap:10px}.row>*{flex:1}.notice{padding:10px;background:#fff2d9;border-radius:5px;margin:12px 0;color:#704d00}.error{color:#a22}.muted{color:#697987;font-size:14px}.hidden{display:none!important}@media(max-width:760px){.layout{grid-template-columns:1fr}header{padding:15px 18px}main{margin-top:18px}}
+  </style>
+</head>
+<body>
+  <header><strong>SISMA · Quản trị tin tức</strong><div><a href="/tin-tuc.html">Xem website</a> <button id="logout" class="secondary hidden" type="button">Đăng xuất</button></div></header>
+  <main>
+    <section id="loginPanel" class="panel login">
+      <h1>Đăng nhập quản trị</h1>
+      <p class="muted">Tài khoản quản trị được cấu hình trong Cloudflare.</p>
+      <form id="loginForm"><label for="password">Mật khẩu</label><input id="password" type="password" autocomplete="current-password" required><p id="loginError" class="error"></p><button>Đăng nhập</button></form>
+    </section>
+    <section id="workspace" class="hidden">
+      <div id="notice" class="notice">Ảnh bìa: nhập URL ảnh công khai hoặc dùng đường dẫn ảnh sẵn có trên site. Bài viết hỗ trợ Markdown đơn giản.</div>
+      <div class="layout">
+        <aside class="panel"><h2>Bài viết</h2><button id="newArticle" type="button">+ Viết bài mới</button> <button id="newCategory" class="secondary" type="button">+ Danh mục</button><div id="articleList"></div></aside>
+        <section class="panel">
+          <h1 id="formHeading">Bài viết mới</h1>
+          <form id="articleForm">
+            <input id="articleId" type="hidden">
+            <label for="title">Tiêu đề</label><input id="title" maxlength="240" required>
+            <div class="row"><div><label for="slug">Đường dẫn (slug)</label><input id="slug" placeholder="Tự tạo từ tiêu đề"></div><div><label for="category">Danh mục</label><select id="category"></select></div></div>
+            <label for="summary">Mô tả ngắn</label><textarea id="summary" style="min-height:82px" maxlength="1200"></textarea>
+            <label for="cover">URL ảnh bìa</label><input id="cover" placeholder="/Content/Images/... hoặc https://...">
+            <label for="body">Nội dung bài viết</label><textarea id="body" placeholder="# Tiêu đề phụ&#10;&#10;Viết nội dung tại đây. Có thể dùng **chữ đậm**, *chữ nghiêng*, [liên kết](https://example.com), và danh sách bắt đầu bằng - ."></textarea>
+            <label for="status">Trạng thái</label><select id="status"><option value="draft">Lưu bản nháp</option><option value="published">Đăng công khai</option></select>
+            <p id="formError" class="error"></p>
+            <div class="toolbar"><button type="submit">Lưu bài</button><button id="deleteArticle" class="danger hidden" type="button">Xóa bài</button><button id="clearForm" class="secondary" type="button">Làm mới</button></div>
+          </form>
+        </section>
+      </div>
+    </section>
+  </main>
+  <script src="/admin/admin.js" defer></script>
+</body>
+</html>
