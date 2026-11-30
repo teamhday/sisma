@@ -55,16 +55,6 @@
     return card;
   }
 
-  function partner(item) {
-    const itemLink = link(item.link, "item");
-    if (item.link) {
-      itemLink.target = "_blank";
-      itemLink.rel = "noopener noreferrer";
-    }
-    itemLink.append(image(item.image, item.title, "img"));
-    return itemLink;
-  }
-
   function apply(settings) {
     if (!settings) return;
     if (settings.logo) {
@@ -83,10 +73,6 @@
     if (settings.projects) {
       document.querySelector("#homeProjects").replaceChildren(...settings.projects.map(project));
       document.querySelector("#homeProjectHeading").hidden = !settings.projects.length;
-    }
-    if (settings.partners) {
-      document.querySelector("#homePartners").hidden = !settings.partners.length;
-      document.querySelector("#slideLogo").replaceChildren(...settings.partners.map(partner));
     }
     if (settings.footer) {
       const footer = document.querySelector("#homeFooter");

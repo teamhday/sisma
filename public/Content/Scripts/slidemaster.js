@@ -1,4 +1,15 @@
 $.fn.slidemaster = function (options) {
+    if (this.attr('id') === 'slideLogo' && window.sismaSiteContentReady && !this.data('sismaPartnersReady')) {
+        const carousel = this;
+        if (!carousel.data('sismaPartnersPending')) {
+            carousel.data('sismaPartnersPending', true);
+            window.sismaSiteContentReady.then(function () {
+                carousel.data('sismaPartnersReady', true);
+                if (carousel.children('.item').length) carousel.slidemaster(options);
+            });
+        }
+        return carousel;
+    }
     var data = $(this).data("slidemaster");
     if (data == undefined) {
         var optionsDefault = {

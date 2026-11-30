@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Chỉnh sửa trang trong menu | SISMA</title>
+  <link rel="stylesheet" href="/admin/home.css">
+  <link rel="stylesheet" href="/admin/article-editor.css">
+</head>
+<body>
+  <header>
+    <strong>SISMA · Quản trị nội dung</strong>
+    <nav aria-label="Quản trị"><a href="/admin/">Tin tức</a><a href="/admin/home">Trang chủ</a><a href="/admin/home#partnersSection">Đối tác dùng chung</a></nav>
+  </header>
+  <main>
+    <h1>Chỉnh sửa trang trong menu</h1>
+    <p id="pageStatus" role="status">Đang tải danh sách trang…</p>
+    <a id="pageLogin" href="/admin/" hidden>Đăng nhập quản trị</a>
+    <section id="pagePicker" hidden>
+      <label class="field">Trang cần chỉnh <select id="selectPage"></select></label>
+      <a id="visitPage" target="_blank" rel="noopener">Xem trang công khai</a>
+      <p id="pageHelp" class="hint"></p>
+    </section>
+    <form id="pageForm" hidden>
+      <section>
+        <label class="field">Tiêu đề hiển thị <input id="pageTitle" maxlength="240" required></label>
+            <div id="bodyLabel" class="editor-label">Nội dung bài viết</div>
+            <div id="bodyTools" class="editor-tools" role="group" aria-label="Định dạng nội dung">
+              <button type="button" data-command="bold" aria-label="In đậm" title="In đậm (Ctrl+B)"><b>B</b></button>
+              <button type="button" data-command="italic" aria-label="In nghiêng" title="In nghiêng (Ctrl+I)"><i>I</i></button>
+              <button type="button" data-command="underline" aria-label="Gạch chân" title="Gạch chân (Ctrl+U)"><u>U</u></button>
+              <select data-command="fontSize" aria-label="Cỡ chữ">
+                <option value="">Cỡ chữ</option>
+                <option value="1">12 px</option>
+                <option value="2">14 px</option>
+                <option value="3">16 px</option>
+                <option value="4">18 px</option>
+                <option value="5">22 px</option>
+                <option value="6">28 px</option>
+                <option value="7">36 px</option>
+              </select>
+              <select data-command="formatBlock" aria-label="Kiểu đoạn">
+                <option value="">Kiểu đoạn</option>
+                <option value="p">Đoạn văn</option>
+                <option value="h2">Tiêu đề phụ</option>
+                <option value="h3">Tiêu đề nhỏ</option>
+                <option value="blockquote">Trích dẫn</option>
+              </select>
+              <select id="bodyAlignment" aria-label="Căn lề">
+                <option value="">Căn lề</option>
+                <option value="justifyLeft">Căn trái</option>
+                <option value="justifyCenter">Căn giữa</option>
+                <option value="justifyRight">Căn phải</option>
+                <option value="justifyFull">Căn đều</option>
+              </select>
+              <button type="button" data-command="insertUnorderedList" aria-label="Danh sách dấu đầu dòng" title="Danh sách dấu đầu dòng">• Danh sách</button>
+              <button type="button" data-command="insertOrderedList" aria-label="Danh sách đánh số" title="Danh sách đánh số">1. Danh sách</button>
+              <button type="button" data-insert="link">Liên kết</button>
+              <button type="button" data-insert="image">Chèn ảnh</button>
+              <button type="button" data-command="removeFormat" title="Xóa định dạng chữ đã chọn">Xóa định dạng</button>
+            </div>
+            <div id="body" class="article-editor" contenteditable="true" role="textbox" aria-multiline="true" aria-labelledby="bodyLabel" data-placeholder="Viết nội dung bài tại đây…" spellcheck="true"></div>
+      </section>
+      <section id="cardsSection" hidden>
+        <h2>Danh sách hiển thị</h2>
+        <div id="pageCards" class="home-list"></div>
+        <button id="addPageCard" type="button">+ Thêm mục</button>
+      </section>
+      <div class="save-bar">
+        <button id="savePage" type="submit">Lưu và cập nhật trang</button>
+        <span id="pageSaveStatus" role="status"></span>
+      </div>
+    </form>
+  </main>
+  <dialog id="bodyInsert" aria-labelledby="bodyInsertTitle">
+    <form id="bodyInsertForm">
+      <h2 id="bodyInsertTitle"></h2>
+      <label for="bodyInsertUrl">Đường dẫn</label>
+      <input id="bodyInsertUrl" placeholder="https://… hoặc /Content/Images/…" required>
+      <div id="bodyInsertDescription" hidden>
+        <label for="bodyInsertAlt">Mô tả ảnh</label>
+        <input id="bodyInsertAlt" maxlength="300">
+      </div>
+      <p id="bodyInsertError" class="error" role="status"></p>
+      <div class="toolbar">
+        <button type="submit">Chèn</button>
+        <button id="bodyInsertCancel" type="button" class="secondary">Hủy</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="homeImageLibrary" aria-labelledby="homeImageHeading">
+    <div class="dialog-head"><h2 id="homeImageHeading">Ảnh trên website</h2><form method="dialog"><button class="secondary">Đóng</button></form></div>
+    <label class="field">Tìm theo tên hoặc thư mục <input id="homeImageSearch" type="search" autocomplete="off"></label>
+    <p id="homeImageCount" role="status"></p>
+    <div id="homeImageChoices"></div>
+    <button id="homeImageMore" type="button" class="secondary" hidden>Xem thêm ảnh</button>
+  </dialog>
+  <script type="module" src="/admin/pages.js"></script>
+</body>
+</html>

@@ -1,12 +1,12 @@
 import defaults from "./homepage-defaults.js";
 import { COVER_IMAGE_PATH } from "./cover-images.js";
 
-function cleanText(value, max) {
+export function cleanText(value, max) {
   if (typeof value !== "string" || value.length > max) throw new Error("Có mục nội dung vượt quá độ dài cho phép.");
   return value.trim();
 }
 
-function cleanUrl(value, image = false) {
+export function cleanUrl(value, image = false) {
   const url = cleanText(value, 2000);
   if (!url) return "";
   if (url.startsWith("/") && !url.startsWith("//") && !/[\\\s]/.test(url)) {
@@ -19,7 +19,7 @@ function cleanUrl(value, image = false) {
   throw new Error(image ? "Ảnh cần dùng ảnh trên website hoặc URL HTTPS." : "Liên kết cần bắt đầu bằng /, https:// hoặc http://.");
 }
 
-function cleanList(rows, type) {
+export function cleanList(rows, type) {
   if (!Array.isArray(rows) || rows.length > 30) throw new Error("Mỗi danh sách có thể chứa tối đa 30 mục.");
   return rows.map((row) => {
     const item = {
@@ -57,12 +57,41 @@ async function currentSettings(db) {
   return db.prepare("SELECT revision, data FROM homepage_settings WHERE id = 1").first();
 }
 
+const PARTNER_NAMES = {
+  "trungnguyenlegend.com": "Trung Nguyên Legend",
+  "fenicank.vn": "Fenica",
+  "phuocthanh.vn": "Công ty Cổ phần Xây dựng Phước Thành",
+  "ccconsjsc.com": "CCCONS",
+  "anphong.vn": "Công ty Cổ phần Xây dựng An Phong",
+  "vietcombank.com.vn": "Ngân hàng TMCP Ngoại thương Việt Nam (Vietcombank)",
+  "hoangnamgroup.bravesites.com": "Hoàng Nam Group",
+  "hbarchitects.vn": "Công ty TNHH Tư vấn Thiết kế Hòa Bình",
+  "mikgroup.vn": "Công ty Cổ phần Tập đoàn MIKGroup Việt Nam",
+  "vnuhcm.edu.vn": "Đại học Quốc gia Thành phố Hồ Chí Minh",
+  "hbcg.vn": "Công ty Cổ phần Tập đoàn Xây dựng Hòa Bình",
+  "bidv.com.vn": "Ngân hàng TMCP Đầu tư và Phát triển Việt Nam (BIDV)",
+  "acb.com.vn": "Ngân hàng TMCP Á Châu (ACB)",
+  "tienphatcorp.com": "Công ty Cổ phần Đầu tư Địa ốc Tiến Phát"
+};
+
+function displayPartners(partners) {
+  return partners.map((item) => ({
+    ...item,
+    title: Object.hasOwn(PARTNER_NAMES, item.title) ? PARTNER_NAMES[item.title] : item.title
+  }));
+}
+
+export async function sharedPartners(db) {
+  const saved = await db.prepare("SELECT json_extract(data, '$.partners') AS partners FROM homepage_settings WHERE id = 1").first();
+  return displayPartners(saved?.partners ? JSON.parse(saved.partners) : defaults.partners);
+}
+
 export async function publicHomepage(db) {
   const saved = await currentSettings(db);
   const settings = saved ? JSON.parse(saved.data) : {};
   const initial = normalize(defaults);
   const changes = Object.fromEntries(Object.entries(settings)
-    .filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(initial[key])));
+    .filter(([key, value]) => key !== "partners" && JSON.stringify(value) !== JSON.stringify(initial[key])));
   return Response.json(changes, {
     headers: { "Cache-Control": "public, max-age=15" }
   });
@@ -71,7 +100,8 @@ export async function publicHomepage(db) {
 export async function adminHomepage(request, db) {
   if (request.method === "GET") {
     const saved = await currentSettings(db);
-    return response({ revision: saved?.revision ?? 0, settings: saved ? JSON.parse(saved.data) : defaults });
+    const settings = saved ? JSON.parse(saved.data) : defaults;
+    return response({ revision: saved?.revision ?? 0, settings: { ...settings, partners: displayPartners(settings.partners) } });
   }
   if (request.method !== "PUT") return response({ error: "Phương thức không được hỗ trợ." }, 405);
 

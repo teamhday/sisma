@@ -19,9 +19,15 @@ Khi thêm hoặc xóa ảnh trực tiếp trong public/Content/Images, chạy `n
 
 ## Quản trị trang chủ
 
-Trong CMS, mở **Chỉnh sửa trang chủ** để cập nhật logo, hotline, tin nổi bật, dự án tiêu biểu, logo đối tác và chân trang. Các danh sách hỗ trợ thêm, bỏ và đổi thứ tự. Tin nổi bật có thể lấy thông tin từ bài đã đăng. Bấm **Lưu và cập nhật trang chủ** để áp dụng. Thay đổi áp dụng riêng cho trang chủ.
+Trong CMS, mở **Trang chủ** để cập nhật logo, hotline, tin nổi bật, dự án tiêu biểu và chân trang. Các danh sách hỗ trợ thêm, bỏ và đổi thứ tự. Tin nổi bật có thể lấy thông tin từ bài đã đăng. Bấm **Lưu và cập nhật trang chủ** để áp dụng.
+
+Mục **Đối tác dùng chung** dùng một danh sách cho trang Đối tác và các dải logo trên website, kể cả trang chủ. Lối tắt chỉnh mục này có trong **Trang trong menu** khi chọn trang Đối tác.
 
 Thiết lập bảng homepage_settings bằng migrations/0003_homepage_settings.sql. Khi chưa lưu cấu hình hoặc khi không đọc được D1, trang chủ dùng nội dung có sẵn trong public/index.html.
+
+## Trang trong menu
+
+Mở **Trang trong menu** để sửa tiêu đề hiển thị và nội dung của các trang được chọn. Trang Giới thiệu và các danh sách Dự án cũng có thể chỉnh thẻ, ảnh và liên kết. Dữ liệu lưu trong site_pages, thiết lập bằng migrations/0004_site_pages.sql. Cấu trúc và liên kết của menu nằm trong giao diện hiện có.
 
 ## Chạy trên máy
 

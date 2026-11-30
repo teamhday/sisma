@@ -2,6 +2,7 @@ import { archive } from "./news-archive.js";
 import { COVER_IMAGE_PATH, serveCover, uploadCover } from "./cover-images.js";
 import { renderArticleBody, validateArticleBody } from "./public/admin/article-format.js";
 import { adminHomepage, publicHomepage } from "./homepage-settings.js";
+import { adminSitePages, siteContent } from "./site-pages.js";
 
 const COOKIE = "sisma_admin";
 const SESSION_SECONDS = 60 * 60 * 12;
@@ -131,6 +132,7 @@ async function api(request, env, url) {
     if (parts[2] === "archive" && request.method === "GET") return json(archive);
     if (path === "/api/admin/cover-images" && request.method === "POST") return uploadCover(request, env.DB);
     if (path === "/api/admin/homepage") return adminHomepage(request, env.DB);
+    if (parts[2] === "pages" && parts.length <= 4) return adminSitePages(env.DB, request, parts[3]);
     if (parts[2] === "categories" && request.method === "GET") {
       const { results } = await env.DB.prepare("SELECT id, name, slug FROM categories ORDER BY name").all();
       return json(results);
@@ -150,6 +152,7 @@ async function api(request, env, url) {
 
   if (path === "/api/related" && request.method === "GET") return relatedArticles(env.DB, url);
   if (path === "/api/homepage" && request.method === "GET") return publicHomepage(env.DB);
+  if (path === "/api/site-content" && request.method === "GET") return siteContent(env.DB, url);
 
   if (parts[1] === "articles" && request.method === "GET" && parts[2]) {
     const row = await env.DB.prepare("SELECT a.title, a.slug, a.summary, a.body, a.cover_image, a.published_at, c.name AS category FROM articles a LEFT JOIN categories c ON c.id = a.category_id WHERE a.slug = ? AND a.status = 'published'").bind(parts[2]).first();

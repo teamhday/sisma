@@ -692,6 +692,11 @@ h1 {
     text-align:center;
 }
 
+.site-partner-image > img { width: 100%; height: 100%; object-fit: contain; }
+.site-cms-body { overflow-wrap: anywhere; }
+.site-cms-body:not(:empty) { margin-bottom: 20px; }
+.site-cms-body img { max-width: 100%; height: auto; }
+
     .partner-item .wrapimg {
         border: solid 1px #ddd;
         padding: 10px;
