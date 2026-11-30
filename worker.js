@@ -169,13 +169,68 @@ async function adminArticles(request, env, id) {
   return json({ ok: true, id: Number(id), slug });
 }
 
-function articlePage(article) {
+const ARTICLE_TEMPLATE = "/le-khoi-cong-xay-dung-tue-duc";
+
+function rootRelativeAttribute(name) {
+  return {
+    element(element) {
+      const value = element.getAttribute(name);
+      if (value && !/^(?:[a-z][a-z0-9+.-]*:|\/|#)/i.test(value)) {
+        element.setAttribute(name, `/${value}`);
+      }
+    }
+  };
+}
+
+async function articlePage(article, requestUrl, assets) {
+  // Use the reference article as the shared layout, including its mobile menu.
+  const template = await assets.fetch(new Request(new URL(ARTICLE_TEMPLATE, requestUrl)));
+  if (!template.ok) throw new Error(`Không tải được mẫu trang tin: ${template.status}`);
+
   const title = escapeHtml(article.title);
-  const summary = escapeHtml(article.summary || article.title);
-  const cover = article.cover_image ? `<img class="cms-cover" src="${escapeHtml(article.cover_image)}" alt="${title}">` : "";
-  const date = new Date(article.published_at || Date.now()).toLocaleDateString("vi-VN");
-  const body = markdown(article.body);
-  return `<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} | SISMA</title><meta name="description" content="${summary}"><meta property="og:title" content="${title}"><meta property="og:description" content="${summary}"><link rel="icon" href="/Content/Images/home/logo.png"><link href="/Content/Styles/Utils-min.css" rel="stylesheet"><link href="/Content/Styles/Site4854.css?c=23" rel="stylesheet"><link href="/Content/Styles/Reponsive85a3.css?c=12" rel="stylesheet"><style>.cms-article{max-width:920px;margin:40px auto 70px;padding:0 18px;color:#333;line-height:1.8}.cms-article h1{line-height:1.3;color:#245f90}.cms-article-body{font-size:17px}.cms-article-body h2,.cms-article-body h3{color:#245f90}.cms-article-body img{max-width:100%;height:auto}.cms-cover{width:100%;max-height:480px;object-fit:cover;margin:16px 0}.cms-back{color:#245f90}</style></head><body><div id="headPage"><div class="page-width"><a href="/index.html" id="logo"><img src="/Content/Images/home/logo.png" alt="SISMA"></a><div class="wrap-menu"><h2 style="text-align:center;color:#2a6fa9">CÔNG TY CỔ PHẦN TƯ VẤN SISMA</h2><ul class="main-menu"><li><a href="/index.html">Trang chủ</a></li><li><a href="/gioi-thieu.html">Giới thiệu</a></li><li><a href="/du-an.html">Dự án</a></li><li><a href="/tin-tuc.html">Tin tức</a></li><li><a href="/doi-tac.html">Đối tác</a></li><li><a href="/tuyen-dung.html">Tuyển dụng</a></li><li><a href="/lien-he.html">Liên hệ</a></li></ul></div></div></div><main class="cms-article"><a class="cms-back" href="/tin-tuc.html">← Quay lại tin tức</a><p>${escapeHtml(article.category || "Tin tức")} · ${date}</p><h1>${title}</h1><p>${summary}</p>${cover}<div class="cms-article-body">${body}</div></main></body></html>`;
+  const description = escapeHtml(article.summary || article.title);
+  const articleUrl = new URL(`/tin-tuc/${article.slug}`, requestUrl).href;
+  const coverUrl = article.cover_image ? escapeHtml(new URL(article.cover_image, requestUrl).href) : "";
+  const cover = coverUrl ? `<p class="cms-news-cover"><img src="${coverUrl}" alt="${title}"></p>` : "";
+  const summary = article.summary ? `<p>${escapeHtml(article.summary)}</p>` : "";
+  const response = new Response(template.body, {
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "public, max-age=120"
+    }
+  });
+
+  return new HTMLRewriter()
+    .on("html", { element(el) { el.setAttribute("lang", "vi"); } })
+    .on("[href]", rootRelativeAttribute("href"))
+    .on("[src]", rootRelativeAttribute("src"))
+    .on('meta[property^="og:"]', { element(el) { el.remove(); } })
+    .on("#script-server", { element(el) { el.remove(); } })
+    .on("title", { element(el) { el.setInnerContent(`${article.title} | SISMA`); } })
+    .on("head", {
+      element(el) {
+        el.append(`
+          <link rel="canonical" href="${escapeHtml(articleUrl)}">
+          <meta name="description" content="${description}">
+          <meta property="og:type" content="article">
+          <meta property="og:url" content="${escapeHtml(articleUrl)}">
+          <meta property="og:title" content="${title}">
+          <meta property="og:description" content="${description}">
+          ${coverUrl ? `<meta property="og:image" content="${coverUrl}">` : ""}
+          <style>
+            [data-news-body] p { text-align: justify; }
+            [data-news-body] .cms-news-cover { text-align: center; }
+            [data-news-body] img { max-width: 100%; height: auto; }
+          </style>`, { html: true });
+      }
+    })
+    .on("[data-news-title]", {
+      element(el) { el.setInnerContent(article.title); }
+    })
+    .on("[data-news-body]", {
+      element(el) { el.setInnerContent(summary + cover + markdown(article.body), { html: true }); }
+    })
+    .transform(response);
 }
 
 async function fetchRequest(request, env) {
@@ -189,7 +244,10 @@ async function fetchRequest(request, env) {
     const [, slug] = articlePath;
     try {
       const row = await env.DB.prepare("SELECT a.title, a.slug, a.summary, a.body, a.cover_image, a.published_at, c.name AS category FROM articles a LEFT JOIN categories c ON c.id = a.category_id WHERE a.slug = ? AND a.status = 'published'").bind(slug).first();
-      if (row) return new Response(request.method === "HEAD" ? null : articlePage(row), { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=120" } });
+      if (row) {
+        if (request.method === "GET") return await articlePage(row, url, env.ASSETS);
+        return new Response(null, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "public, max-age=120" } });
+      }
       return new Response(request.method === "HEAD" ? null : "Không tìm thấy bài viết", { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
     } catch (error) {
       console.error("CMS article error", error);
