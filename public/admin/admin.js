@@ -6,10 +6,11 @@ const loginPanel = $("#loginPanel");
 const workspace = $("#workspace");
 const form = $("#articleForm");
 const fields = { id: $("#articleId"), title: $("#title"), slug: $("#slug"), summary: $("#summary"), cover: $("#cover"), body: $("#body"), status: $("#status"), category: $("#category") };
-const coverPicker = createCoverPicker(fields.cover, (image) => api("admin/cover-images", {
+const uploadImage = (image) => api("admin/cover-images", {
   method: "POST", body: image, headers: { "Content-Type": image.type }
-}));
-const articleEditor = createArticleEditor(fields.body);
+});
+const coverPicker = createCoverPicker(fields.cover, uploadImage);
+const articleEditor = createArticleEditor(fields.body, { uploadImage });
 articleEditor.load();
 let saving = false;
 

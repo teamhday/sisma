@@ -4,6 +4,10 @@ const IMAGE_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
 const PAGE_SIZE = 24;
 
 export async function prepareImage(file) {
+  if (!IMAGE_TYPES.has(file.type) && !/\.(?:jpe?g|png|webp)$/i.test(file.name)) {
+    throw new Error("Hãy chọn tệp JPEG, PNG hoặc WebP.");
+  }
+  if (file.size > RAW_FILE_LIMIT) throw new Error("Hãy chọn ảnh gốc dưới 20 MB.");
   let bitmap;
   try {
     bitmap = await createImageBitmap(file);

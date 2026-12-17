@@ -1,4 +1,5 @@
 import { ALIGNMENTS, BODY_LIMIT, BODY_TAGS, FONT_SIZES, encodeArticleBody, escapeBodyText, renderArticleBody, safeBodyUrl } from "./article-format.js";
+import { prepareImage } from "./cover-picker.js";
 
 const TAG_ALIASES = { b: "strong", i: "em", strike: "s", font: "span", h1: "h2", h5: "h4", h6: "h4" };
 const SIZE_KEYWORDS = ["", "x-small", "small", "medium", "large", "x-large", "xx-large", "xxx-large"];
@@ -30,12 +31,17 @@ function serializeEditor(editor) {
   return [...editor.childNodes].flatMap((node) => serialize(node));
 }
 
-export function createArticleEditor(editor) {
+export function createArticleEditor(editor, { uploadImage } = {}) {
   const tools = document.getElementById("bodyTools");
   const align = document.getElementById("bodyAlignment");
   const dialog = document.getElementById("bodyInsert");
   const insertForm = document.getElementById("bodyInsertForm");
   const insertUrl = document.getElementById("bodyInsertUrl");
+  const local = document.getElementById("bodyInsertLocal");
+  const file = document.getElementById("bodyInsertFile");
+  const fileStatus = document.getElementById("bodyInsertFileStatus");
+  const insertButton = insertForm.querySelector('button[type="submit"]');
+  const cancelButton = document.getElementById("bodyInsertCancel");
   const description = document.getElementById("bodyInsertDescription");
   const error = document.getElementById("bodyInsertError");
   const toggles = ["bold", "italic", "underline"];
@@ -44,6 +50,7 @@ export function createArticleEditor(editor) {
   let insertKind = "";
   let original = "";
   let initialHtml = "";
+  let uploading = false;
 
   function inside(range) {
     return range && editor.contains(range.commonAncestorContainer);
@@ -101,6 +108,11 @@ export function createArticleEditor(editor) {
         insertKind = button.dataset.insert;
         insertRange = lastRange?.cloneRange() || null;
         insertForm.reset();
+        insertUrl.required = true;
+        if (local) {
+          local.hidden = !uploadImage || insertKind !== "image";
+          fileStatus.textContent = "";
+        }
         error.textContent = "";
         description.hidden = insertKind !== "image";
         document.getElementById("bodyInsertTitle").textContent = insertKind === "image" ? "Chèn ảnh vào bài" : "Chèn liên kết";
@@ -119,20 +131,58 @@ export function createArticleEditor(editor) {
     });
   }
 
-  document.getElementById("bodyInsertCancel").addEventListener("click", () => dialog.close());
-  insertForm.addEventListener("submit", (event) => {
+  file?.addEventListener("change", () => {
+    const chosen = file.files[0];
+    insertUrl.required = !chosen;
+    if (chosen) insertUrl.value = "";
+    fileStatus.textContent = chosen ? "Bấm Chèn để tải ảnh lên." : "";
+    error.textContent = "";
+  });
+  insertUrl.addEventListener("input", () => {
+    if (file && insertUrl.value.trim()) {
+      file.value = "";
+      fileStatus.textContent = "";
+      insertUrl.required = true;
+    }
+    error.textContent = "";
+  });
+  dialog.addEventListener("cancel", (event) => {
+    if (uploading) event.preventDefault();
+  });
+  cancelButton.addEventListener("click", () => dialog.close());
+  insertForm.addEventListener("submit", async (event) => {
     event.preventDefault();
+    if (uploading) return;
     const image = insertKind === "image";
-    const url = safeBodyUrl(insertUrl.value, image);
+    const chosen = image && uploadImage && file?.files[0];
+    const range = insertRange;
+    const alt = image ? escapeBodyText(document.getElementById("bodyInsertAlt").value) : "";
+    let url = safeBodyUrl(insertUrl.value, image);
+    if (chosen) {
+      uploading = true;
+      for (const control of insertForm.elements) control.disabled = true;
+      insertButton.textContent = "Đang tải ảnh…";
+      error.textContent = "";
+      try {
+        const result = await uploadImage(await prepareImage(chosen));
+        url = safeBodyUrl(result.url, true);
+        if (!url) throw new Error("Máy chủ chưa trả về đường dẫn ảnh.");
+      } catch (failure) {
+        error.textContent = failure.message || "Chưa tải được ảnh. Hãy thử lại.";
+        return;
+      } finally {
+        uploading = false;
+        for (const control of insertForm.elements) control.disabled = false;
+        insertButton.textContent = "Chèn";
+      }
+    }
     if (!url) {
       error.textContent = "Nhập URL HTTPS hoặc đường dẫn bắt đầu bằng /.";
       return;
     }
-    const range = insertRange;
     const label = escapeBodyText(url);
     dialog.close();
     if (image) {
-      const alt = escapeBodyText(document.getElementById("bodyInsertAlt").value);
       command("insertHTML", `<img src="${label}" alt="${alt}">`, range);
     } else if (inside(range) && !range.collapsed) {
       command("createLink", url, range);
